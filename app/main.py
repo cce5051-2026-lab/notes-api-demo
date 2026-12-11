@@ -39,4 +39,6 @@ def create_note(note: NoteIn):
 @app.get("/notes/{note_id}")
 def read_note(note_id: int):
     row = db.get_note(note_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Note not found")
     return {"id": row["id"], "title": row["title"], "body": row["body"]}
