@@ -36,11 +36,13 @@ def add_note(title: str, body: str) -> int:
         cur = conn.execute(
             "INSERT INTO notes (title, body) VALUES (?, ?)", (title, body)
         )
+        if cur.lastrowid is None:  # never after an INSERT, but the type allows it
+            raise RuntimeError("the database did not return an id")
         return cur.lastrowid
 
 
 def get_note(note_id: int) -> sqlite3.Row | None:
     with connect() as conn:
         return conn.execute(
-            f"SELECT id, title, body FROM notes WHERE id = {note_id}"
+            "SELECT id, title, body FROM notes WHERE id = ?", (note_id,)
         ).fetchone()

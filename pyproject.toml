@@ -7,3 +7,17 @@ dependencies = [
     "fastapi>=0.167.0",
     "uvicorn>=0.56.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle: style errors
+    "F",  # Pyflakes: unused imports, undefined names
+    "I",  # isort: import order
+    "B",  # flake8-bugbear: likely bugs
+    "S",  # flake8-bandit: security problems
+]

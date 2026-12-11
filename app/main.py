@@ -1,4 +1,3 @@
-import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -23,8 +22,8 @@ class NoteIn(BaseModel):
 
 
 @app.get("/health")
-def health( ):
-    return {'status':'ok'}
+def health():
+    return {"status": "ok"}
 
 
 @app.post("/notes", status_code=201)
@@ -40,5 +39,4 @@ def create_note(note: NoteIn):
 @app.get("/notes/{note_id}")
 def read_note(note_id: int):
     row = db.get_note(note_id)
-    return {"id": row["id"], "title": row["title"],
-            "body": row["body"]}
+    return {"id": row["id"], "title": row["title"], "body": row["body"]}
