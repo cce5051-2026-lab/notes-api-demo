@@ -8,6 +8,6 @@ def check_title(title: str) -> str:
     title = title.strip()
     if not title:
         raise ValueError("title must not be empty")
-    if len(title) >= MAX_TITLE:
+    if len(title) > MAX_TITLE:
         raise ValueError(f"title must be at most {MAX_TITLE} characters")
     return title
