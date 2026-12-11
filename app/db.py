@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 
 def db_path() -> str:
-    return os.environ.get("NOTES_DB", ":memory:")
+    return os.environ.get("NOTES_DB", "notes.db")
 
 
 @contextmanager

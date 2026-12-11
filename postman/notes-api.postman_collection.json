@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "Notes API (end-to-end)",
+    "description": "Runs against a live server. Start it with: uv run uvicorn app.main:app",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "noteId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Server says ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Create a note",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/notes",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Buy milk\",\n  \"body\": \"2 litres\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+              "const note = pm.response.json();",
+              "pm.test(\"Response has an id\", () => pm.expect(note.id).to.be.a(\"number\"));",
+              "pm.collectionVariables.set(\"noteId\", note.id);  // used by the next request"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Read the note back",
+      "request": { "method": "GET", "url": "{{baseUrl}}/notes/{{noteId}}" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Same title comes back\", () => pm.expect(pm.response.json().title).to.eql(\"Buy milk\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Missing note",
+      "request": { "method": "GET", "url": "{{baseUrl}}/notes/999999" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
